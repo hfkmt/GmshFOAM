@@ -75,7 +75,7 @@ const word& execName)
     word tag(inFile);
     if(tag != "$EndPhysicalNames" && tag != "$EndPhysicalNames\r")
     {
-        FatalErrorIn(execName)
+        FatalErrorInFunction
             << "Did not find $EndPhysicalNames tag on line "
                 << inFile.lineNumber() << exit(FatalError);
     }

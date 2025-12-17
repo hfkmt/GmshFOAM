@@ -290,7 +290,7 @@ void gmshViewSurfaceMesh<T1, T2>
         IOobject& fieldObject = *fieldObjectPtr;
         GeometricField<T2, fvsPatchField, surfaceMesh>& field = *fieldPtr;
 
-        if(!fieldObject.headerOk())
+        if(!isFile(fieldObject.objectPath()))
         {
             field = pTraits<T2>::zero;
             gWarning(verbosity_ >= 1) << "Field " << fieldName_

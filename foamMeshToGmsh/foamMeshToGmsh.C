@@ -40,8 +40,7 @@ using namespace Foam;
 int main(int argc, char *argv[])
 {
     argList::noParallel();
-    argList::validOptions.insert("verbosity",
-    "verbosity (0-5; defaults to 3)");
+    argList::addOption("verbosity", "level", "verbosity (0-5; defaults to 3)");
 
 #   include "setRootCase.H"
 
@@ -55,9 +54,9 @@ int main(int argc, char *argv[])
 #endif
 
     label verbosity = 3; // along with the gmsh default setting of 3
-    if(args.options().found("verbosity"))
+    if(args.found("verbosity"))
     {
-        verbosity = readLabel(IStringStream(args.options()["verbosity"])());
+        verbosity = args.get<label>("verbosity");
     }
 
     gInfo(verbosity >= 3) << "Create mesh\n" << endl;

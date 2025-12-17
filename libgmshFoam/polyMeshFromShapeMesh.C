@@ -321,19 +321,8 @@ polyMesh::polyMesh
             }
             else
             {
-                FatalErrorIn
-                (
-                    "polyMesh::polyMesh\n"
-                    "(\n"
-                    "    const IOobject& io,\n"
-                    "    const pointField& points,\n"
-                    "    const cellShapeList& cellsAsShapes,\n"
-                    "    const faceListList& boundaryFaces,\n"
-                    "    const wordList& boundaryPatchTypes,\n"
-                    "    const wordList& boundaryPatchNames,\n"
-                    "    const word& defaultBoundaryPatchType\n"
-                    ")"
-                )   << "Error in internal face insertion"
+                FatalErrorInFunction
+                    << "Error in internal face insertion"
                     << abort(FatalError);
             }
         }

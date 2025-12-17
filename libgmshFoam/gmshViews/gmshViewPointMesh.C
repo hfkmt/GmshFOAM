@@ -175,7 +175,7 @@ void gmshViewPointMesh<T1, T2>
         IOobject& fieldObject = *fieldObjectPtr;
         GeometricField<T2, pointPatchField, pointMesh>& field = *fieldPtr;
 
-        if(!fieldObject.headerOk())
+        if(!isFile(fieldObject.objectPath()))
         {
             field = pTraits<T2>::zero;
             gWarning(verbosity_ >= 1) << "Field " << fieldName_

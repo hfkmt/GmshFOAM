@@ -26,7 +26,7 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "IOobjectList.H"
-#include "cellModeller.H"
+#include "cellModel.H"
 #include "emptyPolyPatch.H"
 #include "processorPolyPatch.H"
 
@@ -102,7 +102,10 @@ const fileName& caseName, const gmshViewsOptions& opt)
 
     if(!good)
     {
-        gSeriousError << "Could not find supported field objects." << endl;
+        if(!opt.noFields_)
+        {
+            gSeriousError << "Could not find supported field objects." << endl;
+        }
         return;
     }
 
@@ -135,7 +138,7 @@ const fileName& caseName, const gmshViewsOptions& opt)
         mesh_, IOobject::MUST_READ, IOobject::NO_WRITE);
 
         if ((runTime_.timeName() != runTime_.constant())
-        && ioPoints.headerOk())
+        && ioPoints.typeHeaderOk<pointIOField>(false))
         {
             if(splitTimeStepsByMeshMotion_)
             {
@@ -361,10 +364,10 @@ void gmshViews::makeFaceLists()
 
 void gmshViews::makeShapeCellLists()
 {
-    const cellModel& tet = *(cellModeller::lookup("tet"));
-    const cellModel& pyr = *(cellModeller::lookup("pyr"));
-    const cellModel& prism = *(cellModeller::lookup("prism"));
-    const cellModel& hex = *(cellModeller::lookup("hex"));
+    const cellModel& tet = cellModel::ref("tet");
+    const cellModel& pyr = cellModel::ref("pyr");
+    const cellModel& prism = cellModel::ref("prism");
+    const cellModel& hex = cellModel::ref("hex");
 
     const cellShapeList& cellShapes = mesh_.cellShapes();
 
@@ -438,7 +441,7 @@ gmshViewBase *gmshViews::getNextView()
                     IOobject ioPoints("points", runTime_.timeName(),
                     polyMesh::typeName, mesh_);
 
-                    if(ioPoints.headerOk())
+                    if(ioPoints.typeHeaderOk<pointIOField>(false))
                     {
                         gInfo(verbosity_ >= 3) << endl
                             << "Applying mesh movement at t = "

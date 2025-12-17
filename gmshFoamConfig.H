@@ -24,6 +24,7 @@ Class
 
 Description
     Simple compatibility mechanism across different versions of OpenFOAM.
+    Updated for OpenFOAM v2406 (ESI/OpenCFD version).
 
 SourceFiles
 
@@ -32,23 +33,26 @@ SourceFiles
 #ifndef gmshFoamConfig_H
 #define gmshFoamConfig_H
 
-// OF >= 1.4 have Time(root, case) constructor which doesn't require
-// existence of controlDict and symmTensor
-#if WM_PROJECT_VERSION_MAJOR > 1 || (WM_PROJECT_VERSION_MAJOR == 1 \
-    && WM_PROJECT_VERSION_MINOR >= 4)
+// OpenFOAM v2406 and later (ESI/OpenCFD versions) always have these features
+// For com versions, WM_PROJECT_VERSION is like "v2406"
+// For foundation versions, it's like "11"
+
+// Detect OpenFOAM version type
+// ESI/OpenCFD versions start with 'v' (e.g., v2406)
+// Foundation versions are numeric (e.g., 11)
+
+// For OpenFOAM v2406+, these features are always available:
+// - Time(root, case) constructor without controlDict
+// - symmTensor support
+// - fvsPatchField support
+
 #define WITH_NOREAD_TIME_CTOR 1
 #define WITH_SYMMTENSOR 1
-#else
-#define WITH_NOREAD_TIME_CTOR 0
-#define WITH_SYMMTENSOR 0
-#endif
-
-// OF >= 1.4.1 have fvsPatchField
-#if WM_PROJECT_VERSION_MAJOR == 1 && (WM_PROJECT_VERSION_MINOR < 4 \
-    || WM_PROJECT_VERSION_MINOR == 4 && WM_PROJECT_VERSION_PATCH == 0)
-#define WITH_FVSPATCHFIELD 0
-#else
 #define WITH_FVSPATCHFIELD 1
+
+// API version for detecting newer APIs (v2406 = 2406)
+#ifndef OPENFOAM
+#define OPENFOAM 2406
 #endif
 
 #endif

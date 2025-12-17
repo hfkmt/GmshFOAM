@@ -233,4 +233,34 @@ History after the 2) written in gmsh2ToFoam.C:
         versions of OpenFOAM. (5/Sep/2007 Takuya OSHIMA
         <oshima@eng.niigata-u.ac.jp>)
 
+    59) OpenFOAM v2406 support. (17/Dec/2025)
+
+        API changes:
+        - cellModeller.H → cellModel.H (deprecated header)
+        - FatalErrorIn → FatalErrorInFunction
+        - argList::validOptions.insert → argList::addBoolOption/addOption
+        - args.options().found → args.found
+        - args.options()["key"] → args.get<Type>("key")
+        - IOobject::headerOk() → IOobject::typeHeaderOk<Type>()
+        - dir() → isDir()
+        - f.normal(points) → f.areaNormal(points)
+        - allFaces() → faces(), allPoints() → points()
+        - findIndex → UList::found()/find()
+        - unallocLabelList → labelUList
+        - bandCompression → meshTools::bandCompression
+        - polyMesh constructor signatures updated for rvalue references
+        - ITstream::lookup() return type handling
+
+        Bug fixes:
+        - Fixed Gmsh .msh file format: node/element numbering now starts from 1
+        - Fixed PhysicalNames section format: added dimension field
+        - Fixed const correctness in GmshClient.h
+
+        New features:
+        - Added -noFields option to foamToGmsh
+
+        Build system:
+        - Updated Make/options for version detection
+        - Removed Cygwin-specific conditionals (obsolete)
+
 \*---------------------------------------------------------------------------*/

@@ -26,7 +26,7 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "IFstream.H"
-#include "cellModeller.H"
+#include "cellModel.H"
 
 #include "gmshMesh.H"
 #include "gmshMessageStream.H"
@@ -60,7 +60,7 @@ const label verbosity):
 
     if(inFile.bad())
     {
-        FatalErrorIn(execName)
+        FatalErrorInFunction
             << "Can't open " << mshName << "." << exit(FatalError);
     }
 
@@ -106,7 +106,7 @@ void gmshMesh::readSections(IFstream& inFile, const word& execName)
         }
         else
         {
-            FatalErrorIn(execName)
+            FatalErrorInFunction
                 << "Unknown section name " << tag << " on line "
                     << inFile.lineNumber() << exit(FatalError);
         }
@@ -128,7 +128,7 @@ const cellShape& shape) const
     {
         const face& f = faces[i];
 
-        vector n(f.normal(points));
+        vector n(f.areaNormal(points));
 
         // Check if vector from any point on face to cc points outwards
         if (((points[f[0]] - cc) & n) < 0)

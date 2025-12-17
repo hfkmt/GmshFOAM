@@ -82,32 +82,36 @@ label polyMeshToGmsh::getNElems()
     return nCells() + nZoneFaces_ + nFaces() - boundaryMesh()[0].start();
 }
 
-void polyMeshToGmsh::getPhysicalName(int& num, char name[])
+void polyMeshToGmsh::getPhysicalName(int& dim, int& num, char name[])
 {
     num = totalPhysicals_ + physicalNameI_;
 
     if(physicalNameI_ == 0) // for cells which does not belong to any zones
     {
+        dim = 3;  // volume elements
         strncpy(name, (string("unnamed") + myProcNoStr_).c_str(), 256);
     }
     else if(physicalNameI_ <= cellZones().size())
     {
+        dim = 3;  // volume elements
         strncpy(name,
         (cellZones().names()[physicalNameI_ - 1] + myProcNoStr_).c_str(), 256);
     }
     else if(physicalNameI_ <= cellZones().size() + faceZones().size())
     {
+        dim = 2;  // surface elements
         const label zoneI = physicalNameI_ - 1 - cellZones().size();
         strncpy(name, (faceZones().names()[zoneI] + myProcNoStr_).c_str(),
         256);
     }
     else
     {
+        dim = 2;  // surface elements (boundary patches)
         const label patchI = physicalNameI_ - 1 - cellZones().size()
             - faceZones().size();
         std::string physicalName = boundaryMesh().names()[patchI];
 
-        // omot processor number suffix for processor patches
+        // omit processor number suffix for processor patches
         if(boundaryMesh().types()[patchI] != processorPolyPatch::typeName)
         {
             physicalName += myProcNoStr_;
@@ -129,7 +133,7 @@ void polyMeshToGmsh::getPhysicalName(int& num, char name[])
 
 void polyMeshToGmsh::getVertex(int& num, double& x, double& y, double& z)
 {
-    num = vertexI_;
+    num = vertexI_ + 1;  // Gmsh node numbering starts from 1
     const pointField& p = points();
     x = p[vertexI_].x();
     y = p[vertexI_].y();
@@ -140,10 +144,10 @@ void polyMeshToGmsh::getVertex(int& num, double& x, double& y, double& z)
 void polyMeshToGmsh::getElementAttributes(int& num, int& type, int& physical,
 int& elementary, int& partition) const
 {
-    static const cellModel& tet_ = *(cellModeller::lookup("tet"));
-    static const cellModel& hex_ = *(cellModeller::lookup("hex"));
-    static const cellModel& prism_ = *(cellModeller::lookup("prism"));
-    static const cellModel& pyr_ = *(cellModeller::lookup("pyr"));
+    static const cellModel& tet_ = cellModel::ref("tet");
+    static const cellModel& hex_ = cellModel::ref("hex");
+    static const cellModel& prism_ = cellModel::ref("prism");
+    static const cellModel& pyr_ = cellModel::ref("pyr");
 
     if(elementI_ < nCells())
     {
@@ -174,7 +178,7 @@ int& elementary, int& partition) const
                 << ", nFaces = " << model.nFaces() << endl;
         }
 
-        num = elementI_;
+        num = elementI_ + 1;  // Gmsh element numbering starts from 1
         // whichZone returns -1 if the cell does not belong to any zones
         elementary = cellZones().whichZone(elementI_) + 1 + totalPhysicals_;
         physical = elementary;
@@ -196,7 +200,7 @@ int& elementary, int& partition) const
                 + boundaryMesh().whichPatch(faceI) + totalPhysicals_;
         }
 
-        const label nVerts = allFaces()[faceI].size();
+        const label nVerts = faces()[faceI].size();
         if(nVerts == 3)
         {
             type = 2;
@@ -212,7 +216,7 @@ int& elementary, int& partition) const
                 << nVerts << " for face " << faceI << endl;
         }
 
-        num = elementI_;
+        num = elementI_ + 1;  // Gmsh element numbering starts from 1
         physical = elementary;
         partition = myProcNo_;
     }
@@ -226,8 +230,8 @@ void polyMeshToGmsh::getElementVerticesIndices(int indices[])
 
         forAll(cs, pointI)
         {
-            // Gmsh and polyMesh have the identical vertex numbering
-            indices[pointI] = cs[pointI];
+            // Gmsh node numbering starts from 1
+            indices[pointI] = cs[pointI] + 1;
         }
     }
     else
@@ -249,11 +253,12 @@ void polyMeshToGmsh::getElementVerticesIndices(int indices[])
             faceI = elementI_ - nCells() - nZoneFaces_
                 + boundaryMesh()[0].start();
         }
-        const face& f = allFaces()[faceI];
+        const face& f = faces()[faceI];
 
         forAll(f, pointI)
         {
-            indices[pointI] = f[pointI];
+            // Gmsh node numbering starts from 1
+            indices[pointI] = f[pointI] + 1;
         }
     }
 
@@ -302,10 +307,11 @@ void polyMeshToGmsh::writeGmshMesh()
 
         for(label nameI = 0; nameI < nNames; nameI++)
         {
-            int num;
+            int dim, num;
             char name[256];
-            getPhysicalName(num, name);
-            gmshMeshFile << num << " " << "\"" << name << "\"" << std::endl;
+            getPhysicalName(dim, num, name);
+            // Gmsh 2.0 format: dimension number "name"
+            gmshMeshFile << dim << " " << num << " " << "\"" << name << "\"" << std::endl;
         }
         gmshMeshFile << "$EndPhysicalNames" << std::endl;
     }

@@ -31,7 +31,6 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#include "bandCompression.H"
 #include "SLList.H"
 #ifdef cygwin
 #include "Time.hh"
@@ -40,6 +39,7 @@ Description
 #endif
 #include "SortableList.H"
 #include "repatchPolyTopoChanger.H"
+#include "meshTools.H"
 
 #include "gmshMessageStream.H"
 #include "polyMeshConversion.H"
@@ -57,7 +57,7 @@ polyMeshConversion::polyMeshConversion
     const cellList& cells
 )
     :
-    polyMesh(io, points, faces, cells)
+    polyMesh(io, pointField(points), faceList(faces), cellList(cells))
 {}
 
 polyMeshConversion::polyMeshConversion
@@ -68,8 +68,9 @@ polyMeshConversion::polyMeshConversion
     const wordList& boundaryPatchPhysicalTypes
 )
 :
-    polyMesh(io, points, shapes, boundaryFaces, boundaryPatchNames,
-    boundaryPatchTypes, defaultBoundaryPatchType, boundaryPatchPhysicalTypes)
+    polyMesh(io, pointField(points), shapes, boundaryFaces, boundaryPatchNames,
+    boundaryPatchTypes, "defaultFaces", defaultBoundaryPatchType,
+    boundaryPatchPhysicalTypes)
 {}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -82,7 +83,7 @@ polyMeshConversion* polyMeshConversion::renumberedMesh(const label verbosity)
     // This gives the order in which the cells in the original mesh
     // are to be addressed to create a mesh with a compressed band
     // The order list gives the old cell label for every new cell
-    const labelList order(bandCompression(cellCells()));
+    const labelList order(meshTools::bandCompression(cellCells()));
 
     // Renumber the cell list
 
@@ -192,7 +193,7 @@ polyMeshConversion* polyMeshConversion::renumberedMesh(const label verbosity)
                     << "Error in internal face insertion; " << endl
                     << "    falling back to the mesh without matrix bandwidth"
                     << " compression" << endl;
-                return static_cast<polyMeshConversion*>(NULL);
+                return static_cast<polyMeshConversion*>(nullptr);
             }
         }
     }
@@ -228,9 +229,9 @@ polyMeshConversion* polyMeshConversion::renumberedMesh(const label verbosity)
         }
     }
 
-    faceList newFaces(allFaces().size());
+    faceList newFaces(faces().size());
 
-    const faceList& oldFaces = allFaces();
+    const faceList& oldFaces = faces();
 
     forAll (newFaces, faceI)
     {
@@ -261,7 +262,7 @@ polyMeshConversion* polyMeshConversion::renumberedMesh(const label verbosity)
             time().constant(),
             time()
         ),
-        allPoints(),
+        points(),
         newFaces,
         newCells
     );
@@ -355,7 +356,7 @@ const labelList& meshF, const Map<label> &meshPointMap) const
 
         forAll(f, fp)
         {
-            if (findIndex(meshF, f[fp]) != -1)
+            if (meshF.find(f[fp]) != -1)
             {
                 nMatched++;
             }
@@ -387,7 +388,7 @@ label polyMeshConversion::findInternalFace(const labelList& meshF) const
 
         forAll(f, fp)
         {
-            if (findIndex(meshF, f[fp]) != -1)
+            if (meshF.find(f[fp]) != -1)
             {
                 nMatched++;
             }
@@ -681,8 +682,8 @@ void polyMeshConversion::constructZones(
 polyMeshConversion *polyMeshConversion::bandCompressedMesh(
     const label verbosity)
 {
-    const unallocLabelList& oldFownerC = faceOwner();
-    const unallocLabelList& oldFneighbourC = faceNeighbour();
+    const labelUList& oldFownerC = faceOwner();
+    const labelUList& oldFneighbourC = faceNeighbour();
 
     label band = 0;
 
@@ -705,12 +706,12 @@ polyMeshConversion *polyMeshConversion::bandCompressedMesh(
     // create a new mesh
     polyMeshConversion* newMeshPtr = renumberedMesh(verbosity);
     polyMeshConversion& newMesh
-        = (newMeshPtr == static_cast<polyMesh*>(NULL) ? *this : *newMeshPtr);
+        = (newMeshPtr == static_cast<polyMesh*>(nullptr) ? *this : *newMeshPtr);
 
     // check the new bandwidth
     band = 0;
-    const unallocLabelList& newFownerC = newMesh.faceOwner();
-    const unallocLabelList& newFneighbourC = newMesh.faceNeighbour();
+    const labelUList& newFownerC = newMesh.faceOwner();
+    const labelUList& newFneighbourC = newMesh.faceNeighbour();
 
     forAll(newFneighbourC, faceI)
     {

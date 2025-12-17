@@ -52,9 +52,9 @@ const Time& runTime)
         IOobject("gmshFoamMonitorDict", runTime.system(), objRegistry,
         IOobject::READ_IF_PRESENT, IOobject::NO_WRITE)
     );
-    if(monitorDict.headerOk() && monitorDict.found(optionName))
+    if(monitorDict.typeHeaderOk<IOdictionary>(false) && monitorDict.found(optionName))
     {
-        viewOptionStr = monitorDict.lookup(optionName);
+        viewOptionStr = monitorDict.get<string>(optionName);
         return true;
     }
     return false;
@@ -184,22 +184,22 @@ GmshClient& client, const label interval)
 // Main program:
 int main(int argc, char *argv[])
 {
-    argList::validOptions.insert("monitor", "interval");
-    argList::validOptions.insert("socket", "socket");
+    argList::addOption("monitor", "interval", "monitoring interval in seconds");
+    argList::addOption("socket", "socket", "Gmsh socket path");
 
 #include "setRootCase.H"
 
     action whatToDo = sendOptions;
     string socket, intervalStr;
 
-    if(args.options().found("monitor"))
+    if(args.found("monitor"))
     {
-        intervalStr = args.options()["monitor"];
+        intervalStr = args.get<string>("monitor");
         whatToDo = monitor;
     }
-    if(args.options().found("socket"))
+    if(args.found("socket"))
     {
-        socket = args.options()["socket"];
+        socket = args.get<string>("socket");
     }
     else
     {
@@ -209,7 +209,7 @@ int main(int argc, char *argv[])
     GmshClient client;
     if(client.Connect(socket.c_str()) < 0)
     {
-        FatalErrorIn(args.executable())
+        FatalErrorInFunction
             << "Unable to connect to Gmsh socket " << socket.c_str() << "."
                 << exit(FatalError);
     }

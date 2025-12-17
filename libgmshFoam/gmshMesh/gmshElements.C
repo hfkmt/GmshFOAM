@@ -39,26 +39,26 @@ namespace Foam
 
 const label gmshElements::maxNVerts = 27;
 const struct gmshElements::elementTypes gmshElements::elemTab_[] = {
-    {false, 0, NULL, ""},                                // 0:(dummy)
-    {false, 2, NULL, "   line"},                         // 1:LINE
-    {true, 3, NULL, "    tri"},                          // 2:TRI
-    {true, 4, NULL, "   quad"},                          // 3:QUAD
-    {true, 4, cellModeller::lookup("tet"), "    tet"},   // 4:TET
-    {true, 8, cellModeller::lookup("hex"), "    hex"},   // 5:HEX
-    {true, 6, cellModeller::lookup("prism"), "  prism"}, // 6:PRISM
-    {true, 5, cellModeller::lookup("pyr"), "    pyr"},   // 7:PYR
-    {false, 3, NULL, "  line2"},                         // 8:LINE2
-    {false, 6, NULL, "   tri2"},                         // 9:TRI2
-    {false, 9, NULL, "  quad2"},                         //10:QUAD2
-    {false, 10, NULL, "   tet2"},                        //11:TET2
-    {false, 27, NULL, "   hex2"},                        //12:HEX2
-    {false, 18, NULL, " prism2"},                        //13:PRISM2
-    {false, 14, NULL, "   pyr2"},                        //14:PYR2
-    {false, 1, NULL, "  point"},                         //15:PNT
-    {false, 8, NULL, " quad2i"},                         //16:QUAD2I
-    {false, 20, NULL, "  hex2i"},                        //17:HEX2I
-    {false, 15, NULL, "prism2i"},                        //18:PRISM2I
-    {false, 13, NULL, "  pyr2i"}                         //19:PYR2I
+    {false, 0, nullptr, ""},                                // 0:(dummy)
+    {false, 2, nullptr, "   line"},                         // 1:LINE
+    {true, 3, nullptr, "    tri"},                          // 2:TRI
+    {true, 4, nullptr, "   quad"},                          // 3:QUAD
+    {true, 4, cellModel::ptr("tet"), "    tet"},   // 4:TET
+    {true, 8, cellModel::ptr("hex"), "    hex"},   // 5:HEX
+    {true, 6, cellModel::ptr("prism"), "  prism"}, // 6:PRISM
+    {true, 5, cellModel::ptr("pyr"), "    pyr"},   // 7:PYR
+    {false, 3, nullptr, "  line2"},                         // 8:LINE2
+    {false, 6, nullptr, "   tri2"},                         // 9:TRI2
+    {false, 9, nullptr, "  quad2"},                         //10:QUAD2
+    {false, 10, nullptr, "   tet2"},                        //11:TET2
+    {false, 27, nullptr, "   hex2"},                        //12:HEX2
+    {false, 18, nullptr, " prism2"},                        //13:PRISM2
+    {false, 14, nullptr, "   pyr2"},                        //14:PYR2
+    {false, 1, nullptr, "  point"},                         //15:PNT
+    {false, 8, nullptr, " quad2i"},                         //16:QUAD2I
+    {false, 20, nullptr, "  hex2i"},                        //17:HEX2I
+    {false, 15, nullptr, "prism2i"},                        //18:PRISM2I
+    {false, 13, nullptr, "  pyr2i"}                         //19:PYR2I
 };
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -326,7 +326,7 @@ const bool isPhysicalNames, const scalar formatVersion, const word& execName)
             << "        Reading element " << elemI << " out of "
                 << cells_.size() << endl;
 
-        label elmNumber, elmType, regPhys, regElem, partition = 0;
+        label elmNumber, elmType = 0, regPhys, regElem, partition = 0;
 
 	if(formatVersion == 1.0)
         {
@@ -339,7 +339,7 @@ const bool isPhysicalNames, const scalar formatVersion, const word& execName)
 	    inFile >> elmNumber >> elmType >> nTags;
 	    if (nTags < 2)
             {
-		FatalErrorIn(execName)
+		FatalErrorInFunction
                     << "Too few tags on line " << inFile.lineNumber()
                         << exit(FatalError);
             }
@@ -378,7 +378,7 @@ const bool isPhysicalNames, const scalar formatVersion, const word& execName)
     || (formatVersion == 2.0 && tag != "$EndElements"
     && tag != "$EndElements\r"))
     {
-        FatalErrorIn(execName)
+        FatalErrorInFunction
             << "Did not find $ENDNOD nor $EndNodes tags on line "
                 << inFile.lineNumber() << exit(FatalError);
     }
@@ -392,7 +392,7 @@ const bool isPhysicalNames, const scalar formatVersion, const word& execName)
     // All OpenFOAM meshes must be three-dimensional.
     if(cells_.size() == 0)
     {
-        FatalErrorIn(execName)
+        FatalErrorInFunction
             << "No volumetric cells (tets/pyrs/prisms/hexes) found" << nl
                 << "    in " << inFile.name() << ". Aborting conversion."
                 << " Check your mesh carefully," << nl

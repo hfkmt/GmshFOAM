@@ -32,12 +32,8 @@ SourceFiles
 #define polyMeshToGmsh_H
 
 #include "polyMesh.H"
-#include "cellModeller.H"
-#ifdef cygwin
-#include "Time.hh"
-#else
+#include "cellModel.H"
 #include "Time.H"
-#endif
 
 namespace Foam
 {
@@ -83,7 +79,7 @@ public:
     label getNNames();
     label getNVerts() { return nPoints(); }
     label getNElems();
-    void getPhysicalName(int& num, char name[]);
+    void getPhysicalName(int& dim, int& num, char name[]);
     void getVertex(int& num, double& x, double& y, double& z);
     void getElementAttributes(int& num, int& type, int& physical,
     int& elementary, int& partition) const;

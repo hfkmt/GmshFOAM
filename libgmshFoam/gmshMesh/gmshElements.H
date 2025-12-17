@@ -35,7 +35,7 @@ SourceFiles
 #define gmshElements_H
 
 #include "IFstream.H"
-#include "cellModeller.H"
+#include "cellModel.H"
 #include "polyMesh.H"
 
 namespace Foam

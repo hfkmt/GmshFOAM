@@ -57,6 +57,7 @@ public:
         label splitTimeStepsByMeshMotion_;
         label verbosity_;
         string startTimeStr_;
+        bool noFields_;
     };
 
 private:

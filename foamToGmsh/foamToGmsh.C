@@ -38,26 +38,26 @@ using namespace Foam;
 int main(int argc, char *argv[])
 {
     argList::noParallel();
-    argList::validOptions.insert("splitTimeStepsByMeshMotion", "");
-    argList::validOptions.insert("startTime",
-    "time (\"latestTime\" for the latest time)");
-    argList::validOptions.insert("verbosity",
-    "verbosity (0-5; defaults to 3)");
+    argList::addBoolOption("splitTimeStepsByMeshMotion", "split time steps by mesh motion");
+    argList::addOption("startTime", "time", "time (\"latestTime\" for the latest time)");
+    argList::addOption("verbosity", "level", "verbosity (0-5; defaults to 3)");
+    argList::addBoolOption("noFields", "do not require fields (no error if no fields found)");
 
 #   include "setRootCase.H"
     gInfo << endl;
-#   include "createTime.H"
-#   include "createMesh.H"
+
+    const bool noFields = args.found("noFields");
 
     gmshViews::gmshViewsOptions opt;
 
     opt.nOptions_ = 3;
     opt.splitTimeStepsByMeshMotion_
-        = args.options().found("splitTimeStepsByMeshMotion");
+        = args.found("splitTimeStepsByMeshMotion");
+    opt.noFields_ = noFields;
 
-    if(args.options().found("startTime"))
+    if(args.found("startTime"))
     {
-        opt.startTimeStr_ = args.options()["startTime"];
+        opt.startTimeStr_ = args.get<string>("startTime");
     }
     else
     {
@@ -65,10 +65,9 @@ int main(int argc, char *argv[])
     }
 
     opt.verbosity_ = 3; // along with the gmsh default setting of 3
-    if(args.options().found("verbosity"))
+    if(args.found("verbosity"))
     {
-        opt.verbosity_
-            = readLabel(IStringStream(args.options()["verbosity"])());
+        opt.verbosity_ = args.get<label>("verbosity");
     }
 
     // initialization and validity check
@@ -76,13 +75,24 @@ int main(int argc, char *argv[])
     gmshViews views(good, args.rootPath(), args.caseName(), opt);
     if(!good)
     {
-        FatalErrorIn(args.executable()) << "No valid field found."
-            << exit(FatalError);
+        if(noFields)
+        {
+            gInfo(opt.verbosity_ >= 1) << "No valid field found. "
+                << "Skipping field conversion (-noFields specified)." << endl;
+            gInfo(opt.verbosity_ >= 1) << endl << "End\n" << endl;
+            return 0;
+        }
+        else
+        {
+            FatalErrorInFunction << "No valid field found." << nl
+                << "    Use -noFields option to skip field conversion."
+                << exit(FatalError);
+        }
     }
 
     // set the folder where the view files go
     const fileName gmshViewsFolder = args.rootPath()/args.caseName()/"Gmsh";
-    if(dir(gmshViewsFolder))
+    if(isDir(gmshViewsFolder))
     {
         gInfo(opt.verbosity_ >= 3) << endl << "Removing old Gmsh files in "
             << gmshViewsFolder << endl;
@@ -100,4 +110,3 @@ int main(int argc, char *argv[])
 
 
 // ************************************************************************* //
-

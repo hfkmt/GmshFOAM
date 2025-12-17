@@ -79,7 +79,7 @@ const word& execName)
     if ((formatVersion == 1.0 && tag != "$ENDNOD" && tag != "$ENDNOD\r")
     || (formatVersion == 2.0 && tag != "$EndNodes" && tag != "$EndNodes\r"))
     {
-        FatalErrorIn(execName)
+        FatalErrorInFunction
             << "Did not find $ENDNOD nor $EndNodes tags on line "
                 << inFile.lineNumber() << exit(FatalError);
     }

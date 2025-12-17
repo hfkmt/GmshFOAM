@@ -73,7 +73,7 @@ const label verbosity)
     if(geoIn->bad())
     {
         delete geoIn;
-        FatalErrorIn(args.executable())
+        FatalErrorInFunction
             << "The .geo file " << geoName << " not present or readable."
                 << exit(FatalError);
     }
@@ -85,7 +85,7 @@ const label verbosity)
         const char c = geoName[charI];
         if(!isalnum(c) && c != '.' && c != '-' && c != '_' && c != '/')
         {
-            FatalErrorIn(args.executable())
+            FatalErrorInFunction
                 << "The .geo file name " << geoName << " contains" << nl
                     << "    an invalid character '" << c << "'."
                     << exit(FatalError);
@@ -101,7 +101,7 @@ const label verbosity)
 
     if(status == -1 || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
     {
-        FatalErrorIn(args.executable())
+        FatalErrorInFunction
             << "Failed running gmsh. Status = "
                 << status << exit(FatalError);
     }
@@ -124,13 +124,12 @@ const Time& runTime, const argList& args, const gmshToPolyMeshOptions& opt)
 int main(int argc, char *argv[])
 {
     argList::noParallel();
-    argList::validArgs.append(".msh or .geo file");
-    argList::validOptions.insert("noAutoInvert", "");
-    argList::validOptions.insert("noCheckMesh", "");
-    argList::validOptions.insert("noRenumberMesh", "");
-    argList::validOptions.insert("noUnusedPointRemoval", "");
-    argList::validOptions.insert("verbosity",
-    "verbosity (0-5; defaults to 3)");
+    argList::addArgument("meshFile", ".msh or .geo file");
+    argList::addBoolOption("noAutoInvert", "disable automatic cell orientation");
+    argList::addBoolOption("noCheckMesh", "disable mesh checking");
+    argList::addBoolOption("noRenumberMesh", "disable mesh renumbering");
+    argList::addBoolOption("noUnusedPointRemoval", "disable unused point removal");
+    argList::addOption("verbosity", "level", "verbosity (0-5; defaults to 3)");
 
 #include "setRootCase.H"
 
@@ -145,19 +144,18 @@ int main(int argc, char *argv[])
 
     gmshToPolyMeshOptions opt;
     opt.nOptions_ = 5;
-    opt.autoInvert_ = !args.options().found("noAutoInvert");
-    opt.checkMesh_ = !args.options().found("noCheckMesh");
-    opt.renumberMesh_ = !args.options().found("noRenumberMesh");
-    opt.removeUnusedPoints_ = !args.options().found("noUnusedPointRemoval");
+    opt.autoInvert_ = !args.found("noAutoInvert");
+    opt.checkMesh_ = !args.found("noCheckMesh");
+    opt.renumberMesh_ = !args.found("noRenumberMesh");
+    opt.removeUnusedPoints_ = !args.found("noUnusedPointRemoval");
 
     opt.verbosity_ = 3; // along with the gmsh default setting of 3
-    if(args.options().found("verbosity"))
+    if(args.found("verbosity"))
     {
-        opt.verbosity_
-            = readLabel(IStringStream(args.options()["verbosity"])());
+        opt.verbosity_ = args.get<label>("verbosity");
     }
 
-    fileName mshName(args.args()[3]);
+    fileName mshName(args.get<fileName>(1));
 
     if(mshName.ext() == fileName("geo"))
     {

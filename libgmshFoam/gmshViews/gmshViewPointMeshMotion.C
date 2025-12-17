@@ -94,7 +94,7 @@ void gmshViewPointMeshMotion<T1>
             polyMesh::typeName, mesh_, IOobject::MUST_READ,
             IOobject::NO_WRITE);
 
-            if(ioPoints.headerOk())
+            if(ioPoints.typeHeaderOk<pointIOField>(false))
             {
                 gInfo(verbosity_ >= 4)
                     << "        Applying mesh movement at t = "
